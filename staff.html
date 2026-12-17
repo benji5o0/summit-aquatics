@@ -160,13 +160,20 @@ pre.out{white-space:pre-wrap;background:var(--panel);border-radius:12px;padding:
   <div class="two">
     <div>
       <input id="roDate" type="hidden"><p style="margin:0 0 4px"><b>Roster for <span id="roDayLbl"></span></b> <span class="muted">· Use the date bar above to change the day.</span></p>
-      <label class="drop" id="roDrop" style="margin-top:12px"><b>Upload the Paylocity schedule</b><span class="muted">Upload a screenshot of the daily or weekly schedule. AI lists the staff scheduled for the selected day.</span><input type="file" id="roFile" accept="image/*"></label>
-      <p id="roMsg" class="muted" aria-live="polite"></p>
+      <div class="card panel" style="margin-top:12px">
+        <h3>Paste the schedule</h3>
+        <p class="muted" style="margin:0 0 8px">Paste up to 3 days from Paylocity, a text, or an email. Put the date on its own line before each day, or at the start of each line. Lines with no date go to the day selected above.</p>
+        <textarea id="roPaste" style="min-height:190px;font:15px/1.45 ui-monospace,Menlo,monospace" placeholder="Fri 12/18&#10;Jordan Lee 6:00 AM - 10:00 AM Lifeguard&#10;Maya Ortiz 6a-2p&#10;&#10;Sat 12/19&#10;Sam Chen 9:00-13:00 Head guard"></textarea>
+        <div class="row"><button type="button" class="go" id="roParse">Read schedule</button><button type="button" id="roPasteClear">Clear</button></div>
+        <p id="roMsg" class="muted" aria-live="polite"></p>
+        <div id="roPreview"></div>
+        <div class="row"><button type="button" class="go" id="roSaveAll" hidden>Save all days</button></div>
+      </div>
     </div>
     <div class="card panel">
       <h3>Scheduled staff</h3>
       <div class="scroll"><table class="rv" id="rosterTable"><thead><tr><th>Include</th><th>Name</th><th>In</th><th>Out</th><th>Position</th><th></th></tr></thead><tbody></tbody></table></div>
-      <p id="rosterEmpty" class="muted">No roster has been saved for this day. Upload a schedule screenshot or add staff manually.</p>
+      <p id="rosterEmpty" class="muted">No roster has been saved for this day. Paste the schedule or add staff manually.</p>
       <div class="row"><button type="button" id="roAdd">Add staff member</button><button type="button" class="go" id="roSave">Save roster</button></div>
     </div>
   </div>
@@ -484,14 +491,68 @@ function renderRoster(){
     tb.append(el('tr',{},el('td',{},use),f('name','text'),f('start','time'),f('end','time'),f('position','text'),el('td',{},el('button',{type:'button',class:'x',onclick:()=>{roster.splice(i,1);renderRoster()}},'×'))))});
 }
 $('roDate').addEventListener('change',loadRoster);
-$('roFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const d=$('roDate').value;
-  dropBusy('roDrop',true);$('roMsg').textContent='Reading the schedule…';
-  const dl=pDate(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-  const prompt=`This is a screenshot of a staff schedule from Paylocity. List everyone scheduled to work on ${dl} (${d}). If the screenshot shows several days, use only that date's column or rows. If it shows no dates, list every shift shown.\nReply with only JSON: {"shifts":[{"name":"First Last","start":"HH:MM","end":"HH:MM","position":"job or department as shown, or null"}]}\nUse 24-hour times. Do not invent anyone or any time; skip shifts you cannot read.`;
-  try{const out=await aiRead(prompt,f);const list=Array.isArray(out&&out.shifts)?out.shifts:[];const t=v=>/^\d{1,2}:\d{2}$/.test(v||'')?(v.length===4?'0'+v:v):'';
-    roster=list.filter(s=>s&&s.name).map(s=>({name:String(s.name).slice(0,60),start:t(s.start),end:t(s.end),position:s.position?String(s.position).slice(0,40):'',use:!s.position||/guard|aquatic|pool|swim/i.test(s.position)}));
-    $('roMsg').textContent=roster.length?'Found '+roster.length+(roster.length===1?' staff member.':' staff members.')+' Clear the checkbox for anyone not lifeguarding, correct any times, then save.':'No staff were found for that day. Check the date or add staff manually.';renderRoster()}
-  catch(err){$('roMsg').textContent=aiErr(err)}finally{dropBusy('roDrop',false)}});
+// ---- pasted schedule (no AI) ----
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+const WDS=['sun','mon','tue','wed','thu','fri','sat'];
+const WDRE=/\b(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(?:day|nesday|sday|urday)?\b\.?,?/i;
+function mkDate(y,m,d,base){const b=pDate(base);let yy=y?(y<100?2000+y:y):b.getFullYear();let dt=new Date(yy,m-1,d);if(!y&&dt-b<-180*864e5)dt=new Date(yy+1,m-1,d);if(!y&&dt-b>180*864e5)dt=new Date(yy-1,m-1,d);return dt.getMonth()===m-1?ymd(dt):null}
+function findDate(line,base){let m;
+  if((m=line.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))){const d=mkDate(+m[1],+m[2],+m[3],base);if(d)return{date:d,rest:line.replace(m[0],' ')}}
+  if((m=line.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))){const d=mkDate(m[3]?+m[3]:0,+m[1],+m[2],base);if(d)return{date:d,rest:line.replace(m[0],' ')}}
+  if((m=line.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?\b/i))){const d=mkDate(m[3]?+m[3]:0,MON[m[1].toLowerCase()],+m[2],base);if(d)return{date:d,rest:line.replace(m[0],' ')}}
+  return null}
+function weekdayDate(line,base){const m=line.match(WDRE);if(!m)return null;const w=WDS.indexOf(m[1].slice(0,3).toLowerCase());const b=pDate(base);const diff=(w-b.getDay()+7)%7;return addDays(base,diff)}
+const TP='(\\d{1,2})(?::(\\d{2}))?\\s*(a|p)?\\.?(?:m\\.?)?';
+const RANGE=new RegExp('(?:^|[^\\d:])'+TP+'\\s*(?:-|–|—|to)\\s*'+TP+'(?![\\d:])','i');
+function to24(h,mi,ap){h=+h;mi=+(mi||0);if(ap)h=h%12+(ap.toLowerCase()==='p'?12:0);return pad(h)+':'+pad(mi)}
+function parseRange(txt){const m=txt.match(RANGE);if(!m)return null;let[ ,h1,m1,a1,h2,m2,a2]=m;
+  if(+h1>23||+h2>23||+(m1||0)>59||+(m2||0)>59)return null;
+  if(!a1&&a2){const s=to24(h1,m1,a2),e=to24(h2,m2,a2);a1=mins(s)>mins(e)?(a2.toLowerCase()==='p'?'a':'p'):a2}
+  if(!a1&&!a2){const fix=h=>{h=+h;return h>=1&&h<=4?h+12:h};h1=fix(h1);h2=fix(h2)}
+  if(a1&&!a2){const s=to24(h1,m1,a1);a2=mins(to24(h2,m2,a1))<=mins(s)?(a1.toLowerCase()==='a'?'p':'a'):a1}
+  const i=m.index+(m[0].length-m[0].replace(/^[^\d]/,'').length);
+  return{start:to24(h1,m1,a1),end:to24(h2,m2,a2),before:txt.slice(0,i),after:txt.slice(m.index+m[0].length)}}
+const clean=t=>String(t||'').replace(WDRE,' ').replace(/[\t|•·*]+/g,' ').replace(/^[\s,:;\-–—]+|[\s,:;\-–—]+$/g,'').replace(/\s{2,}/g,' ').trim();
+function parseSchedule(text,base){
+  const byDate=new Map(),add=(d,sh)=>{if(!byDate.has(d))byDate.set(d,[]);byDate.get(d).push(sh)};
+  let cur=null,grid=null,skipped=0;
+  for(const raw of String(text).split(/\r?\n/)){const line=raw.trim();if(!line)continue;
+    const cells=raw.split('\t');
+    if(cells.length>2){const ds=cells.map(c=>{const f=findDate(c,base);return f?f.date:null});if(ds.filter(Boolean).length>=2){grid=ds;continue}
+      if(grid&&cells.filter(c=>parseRange(c)).length>=1&&!parseRange(cells[0])){const name=clean(cells[0]);if(name){cells.forEach((c,i)=>{if(i&&grid[i]){const r=parseRange(c);if(r)add(grid[i],{name:tidy(name),start:r.start,end:r.end,position:clean(r.after)||clean(r.before)})}});continue}}}
+    const fd=findDate(line,base);let rest=fd?fd.rest:line;
+    const r=parseRange(rest);
+    if(!r){const d=fd?fd.date:weekdayDate(line,base);if(d&&clean(rest.replace(WDRE,'')).length<25){cur=d;continue}skipped++;continue}
+    const name=clean(r.before);if(!name||/^\d+$/.test(name)){skipped++;continue}
+    const d=fd?fd.date:(WDRE.test(r.before)&&!cur?weekdayDate(r.before,base):cur)||base;
+    add(d,{name:tidy(name).slice(0,60),start:r.start,end:r.end,position:clean(r.after).slice(0,40)});
+  }
+  return{days:[...byDate.entries()].sort((a,b)=>a[0]<b[0]?-1:1),skipped};
+}
+let parsed=[];
+$('roParse').onclick=()=>{const txt=$('roPaste').value;if(!txt.trim()){$('roMsg').textContent='Paste the schedule first.';return}
+  const{days,skipped}=parseSchedule(txt,DAY||today());
+  parsed=days.slice(0,3).map(([d,list])=>({date:d,shifts:list.map(x=>({...x,use:!x.position||/guard|aquatic|pool|swim|instruct/i.test(x.position)}))}));
+  let msg=parsed.length?(t=>'Found '+t+(t===1?' shift':' shifts'))(parsed.reduce((n,d)=>n+d.shifts.length,0))+' on '+parsed.length+' day'+(parsed.length===1?'':'s')+'. Check them below, then save.':'No shifts were found. Each line needs a name and a time range, such as “Jordan Lee 6:00 AM - 10:00 AM”.';
+  if(days.length>3)msg+=' Only the first 3 days were kept; paste the rest separately.';
+  if(skipped)msg+=' '+skipped+' line'+(skipped===1?' was':'s were')+' skipped because no name and time range were found.';
+  $('roMsg').textContent=msg;renderPreview()};
+$('roPasteClear').onclick=()=>{$('roPaste').value='';parsed=[];$('roMsg').textContent='';renderPreview()};
+function renderPreview(){const box=$('roPreview');box.replaceChildren();$('roSaveAll').hidden=!parsed.length;
+  for(const day of parsed){const tb=el('tbody');
+    day.shifts.forEach((s,i)=>{const use=el('input',{type:'checkbox',checked:s.use!==false,'aria-label':'Include'});use.onchange=()=>{s.use=use.checked};
+      const f=(k,type)=>{const x=el('input',{value:s[k]||'',type,'aria-label':k});x.oninput=()=>{s[k]=x.value};return el('td',{},x)};
+      tb.append(el('tr',{},el('td',{},use),f('name','text'),f('start','time'),f('end','time'),f('position','text'),el('td',{},el('button',{type:'button',class:'x',onclick:()=>{day.shifts.splice(i,1);renderPreview()}},'×'))))});
+    const exists=day.date===S.rosterDate&&S.roster;
+    box.append(el('div',{style:'margin-top:14px'},el('h3',{},fD(pDate(day.date))+' · '+rel(day.date)),
+      el('div',{class:'scroll'},el('table',{class:'rv'},el('thead',{},el('tr',{},['Include','Name','In','Out','Position',''].map(h=>el('th',{},h)))),tb)),
+      el('p',{class:'muted',style:'margin:4px 0 0'},'Saving replaces any roster already saved for this day.')))}}
+$('roSaveAll').onclick=async()=>{if(!parsed.length)return;$('roSaveAll').disabled=true;let n=0;
+  for(const day of parsed){const shifts=day.shifts.filter(s=>s.name.trim()&&s.start&&s.end).map(s=>({name:s.name.trim(),start:s.start,end:s.end,position:s.position||'',use:s.use!==false}));
+    if(await put('rosters/'+day.date,{date:day.date,shifts})){n++;if(day.date===today()&&(S.mstatus||{}).showStaff)await publishToday(shifts)}}
+  $('roSaveAll').disabled=false;const saved=parsed.map(d=>fD(pDate(d.date)));toast('Saved rosters for '+saved.join(', ')+'.');
+  const first=parsed[0].date;parsed=[];renderPreview();$('roPaste').value='';$('roMsg').textContent='Saved '+n+' day'+(n===1?'':'s')+': '+saved.join(', ')+'.';
+  if(first!==DAY){$('roMsg').append(' ',el('button',{type:'button',class:'x',onclick:()=>setDay(first)},'Go to '+saved[0]))}else loadRoster()};
 $('roAdd').onclick=()=>{roster.push({name:'',start:$('rtStart').value,end:$('rtEnd').value,position:'Lifeguard',use:true});renderRoster()};
 $('roSave').onclick=async()=>{const d=$('roDate').value;const shifts=roster.filter(s=>s.name.trim()).map(s=>({name:s.name.trim(),start:s.start,end:s.end,position:s.position||'',use:s.use!==false}));
   if(await put('rosters/'+d,{date:d,shifts})){toast('Roster saved.');if(d===today()&&(S.mstatus||{}).showStaff)await publishToday(shifts)}};
