@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aquatics operations · Staff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061d2c);--panel:light-dark(#eef6fa,#0b2c41);--line:light-dark(#cfe0ea,#1d4a66);--ink:light-dark(#0b2233,#e6f3fa);--mute:light-dark(#4d6575,#9dbccd);--deep:#05446b;--water:#1593c4;--red:light-dark(#c8341f,#ff7a66);--amber:light-dark(#9a5c00,#ffbf5c);--ok:light-dark(#11795a,#5fd3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:30px;margin-bottom:12px}h3{font-size:21px;margin-bottom:6px}
+.band{padding-inline:max(4vw,16px)}.wrap{max-width:1240px;margin-inline:auto}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--deep)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}label>input:not([type=checkbox]),label>select,label>textarea{margin-top:4px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;text-decoration:none}
+button.go,.btn.go{background:var(--deep);border-color:var(--deep);color:#fff}button.x{min-height:34px;padding:4px 10px;font-size:14px}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.muted{color:var(--mute);font-size:14px}.bad{color:var(--red);font-weight:600}.warn{color:var(--amber);font-weight:600}.good{color:var(--ok);font-weight:600}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(180deg,#05446b,#0a5f8f);color:#fff;padding-block:20px 0}
+.hero h1{font-size:clamp(32px,6vw,48px)}.hero .sub{color:#cfeaf6;margin:4px 0 16px}
+.figs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));padding-bottom:20px}
+.fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 14px;color:#fff;text-decoration:none}
+.fig b{display:block;font:700 28px/1.1 "Barlow Condensed",sans-serif}.fig span{font-size:14px;color:#cfeaf6}.fig.alarm{background:#c8341f;border-color:#ff9a8c}
+.ropes{height:14px;background:repeating-linear-gradient(90deg,#e8f4fb 0 18px,#c8341f 18px 30px,#e8f4fb 30px 48px,#1593c4 48px 60px)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs a{flex:none;padding:12px 13px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--water)}
+#note{display:none;background:var(--panel);border-left:4px solid var(--amber);padding:10px 14px;margin:12px 0 0}
+body.member .staffonly{display:none!important}
+</style>
+<header class="hero band staffonly">
+  <div class="wrap">
+    <h1 id="facTitle">Aquatics operations</h1>
+    <p class="sub" id="todayLine"></p>
+    <div class="figs">
+      <a class="fig" href="#chem" id="figChem"><b id="fChem">–</b><span>Yesterday’s chemical log</span></a>
+      <a class="fig" href="#rotation"><b id="fOn">0</b><span>Lifeguards scheduled today</span></a>
+      <a class="fig" href="#certs" id="figCerts"><b id="fCerts">0</b><span>Certifications expired or expiring within 30 days</span></a>
+      <a class="fig" href="#incidents" id="figInc"><b id="fInc">0</b><span>Open incidents</span></a>
+    </div>
+  </div>
+  <div class="ropes"></div>
+</header>
+<style>
+#login{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#05446b,#0a5f8f);display:none;align-items:center;justify-content:center;padding:16px}
+#login form{background:var(--bg);color:var(--ink);border-radius:16px;padding:24px;width:100%;max-width:380px}
+#login h1{font-size:34px;margin-bottom:4px}
+</style>
+<div id="login" role="dialog" aria-modal="true" aria-labelledby="lgTitle"><form id="lgForm">
+  <h1 id="lgTitle">Staff login</h1><p class="muted" style="margin:0 0 14px">Summit Area YMCA Aquatics</p>
+  <label>Email<input id="lgEmail" type="email" autocomplete="username" required></label>
+  <label style="margin-top:10px">Password<input id="lgPass" type="password" autocomplete="current-password" required></label>
+  <p id="lgMsg" class="bad" aria-live="polite"></p>
+  <div class="row"><button class="go" type="submit" style="width:100%">Log in</button></div>
+  <p class="muted" style="margin-top:14px">Members: <a href="./">view the pool status and schedule</a>.</p>
+</form></div>
+<nav class="tabs band staffonly" aria-label="Sections">
+  <a href="#today">Today</a><a href="#chem">Chemical log</a><a href="#rotation">Rotation</a><a href="#certs">Certifications</a><a href="#incidents">Incidents</a><a href="#forms">Forms</a><a href="#memberadmin">Member page</a><a href="#setup">Setup</a><a href="#" id="signOut" style="margin-left:auto">Log out</a>
+</nav>
+<style>
+.daybar{background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px}
+.daybar .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.daybar .when{font:700 24px/1.05 "Barlow Condensed",sans-serif;margin-right:auto;min-width:200px}
+.daybar .when small{display:block;font:500 14px/1.3 Barlow,sans-serif;color:var(--mute)}
+.daybar input{width:170px}.daybar .chips{display:flex;gap:6px;flex-wrap:wrap}
+.daybar button.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.daybar.away{background:light-dark(#fff4dc,#3a2a0c);border-bottom-color:var(--amber)}
+</style>
+<div class="daybar band staffonly" id="dayBar"><div class="wrap">
+  <span class="when" id="dayWhen">Today</span>
+  <button type="button" id="dPrev" aria-label="Previous day">◀ Previous day</button>
+  <input type="date" id="dayPick" aria-label="Working day">
+  <button type="button" id="dNext" aria-label="Next day">Next day ▶</button>
+  <div class="chips" id="dayChips"><button type="button" data-off="-1">Yesterday</button><button type="button" data-off="0">Today</button><button type="button" data-off="1">Tomorrow</button><button type="button" data-off="2">In 2 days</button><button type="button" data-off="7">Next week</button></div>
+</div></div>
+<div class="band staffonly"><div class="wrap"><p id="note"></p></div></div>
+
+<style>
+main{padding-block:22px 48px}.view{display:none}.view.on{display:block}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel{background:var(--panel)}
+.list{list-style:none;padding:0;margin:0}.list li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+.chip.expired{border-color:var(--red);color:var(--red)}.chip.soon{border-color:var(--amber);color:var(--amber)}
+.empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:2px dashed var(--water);border-radius:14px;background:var(--panel);text-align:center;padding:16px;cursor:pointer;color:var(--ink)}
+.drop b{font:700 22px/1.1 "Barlow Condensed",sans-serif}.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop.busy{opacity:.6;pointer-events:none}
+.thumb{max-width:100%;max-height:260px;border-radius:10px;border:1px solid var(--line);display:block;margin-top:10px}
+.rv td input,.rv td select{min-height:38px;padding:5px 6px;font-size:15px}.rv td{padding:4px}
+.flag td{background:light-dark(#fdecea,#3a1a16)}
+.rot th,.rot td{text-align:center;white-space:nowrap}.rot td.t{font-weight:600;text-align:left}.rot .unc{color:var(--red);font-weight:700}.rot .off{color:var(--mute)}
+.standpick{display:flex;flex-wrap:wrap;gap:8px}.standpick label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink);font-size:16px;min-height:44px}
+.formbtns{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.formbtns a{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:14px;background:linear-gradient(160deg,#1593c4,#05446b);color:#fff;text-decoration:none;min-height:130px}
+.formbtns a b{font:700 26px/1.05 "Barlow Condensed",sans-serif}.formbtns a span{color:#d7eef8}
+.formbtns a.unset{background:var(--panel);color:var(--mute);border:1px dashed var(--line)}.formbtns a.unset span{color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:9;max-width:90vw}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+#modal .box{background:var(--bg);border-radius:12px;padding:18px;max-width:420px;width:100%}
+pre.out{white-space:pre-wrap;background:var(--panel);border-radius:12px;padding:14px;font:14px/1.45 ui-monospace,Menlo,monospace;overflow-x:auto}
+</style>
+<main class="band"><div class="wrap">
+
+<section id="v-today" class="view">
+  <h2 id="dayTitle">Today at the pool</h2>
+  <div class="two">
+    <div class="card"><h3>Member-facing pool status</h3><div id="tStatus"></div><div class="row"><a class="btn" href="#memberadmin">Post a closure or alert</a></div></div>
+    <div class="card"><h3 id="guardsTitle">Guards on today</h3><div id="tGuards"></div><div class="row"><a class="btn go" href="#rotation">Build rotation</a></div></div>
+    <div class="card"><h3>Action items</h3><ul class="list" id="tAlerts"></ul></div>
+    <div class="card"><h3>Forms</h3><div class="row" id="tForms" style="margin-top:4px"></div></div>
+  </div>
+</section>
+
+<section id="v-chem" class="view">
+  <h2>Chem log</h2>
+  <div class="two">
+    <div>
+      <label class="drop" id="chemDrop"><b>Upload a photo of the chemical log</b><span class="muted">AI reads each row so you can verify the readings before saving.</span><input type="file" id="chemFile" accept="image/*"></label>
+      <p id="chemMsg" class="muted" aria-live="polite"></p>
+      <img id="chemThumb" class="thumb" alt="Chem sheet photo" hidden>
+    </div>
+    <div class="card panel">
+      <h3>Review readings</h3>
+      <div class="grid"><label>Log date<input id="chemDate" type="date"></label></div>
+      <div class="scroll" style="margin-top:10px"><table class="rv" id="rvTable"><thead><tr><th>Time</th><th>Pool</th><th>FC</th><th>TC</th><th>pH</th><th>TA</th><th>CYA</th><th>°F</th><th>By</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p id="rvFlags" class="bad"></p>
+      <p id="rvDone" class="good" hidden></p><div class="row"><button type="button" id="rvAdd">Add a reading manually</button><button type="button" class="go" id="rvSave" disabled>Save readings</button></div>
+      <p class="muted">Readings are checked against N.J.A.C. 8:26: free chlorine 1.0–10.0 ppm, combined chlorine (TC − FC) no more than 0.2 ppm, and pH 7.2–7.8.</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px;align-items:end"><h3 style="margin:0 auto 0 0">Logged readings · <span id="cDayLbl"></span></h3><input id="cDay" type="hidden"></div>
+  <div class="scroll"><table class="stack" id="chemTable"><thead><tr><th>Time</th><th>Pool</th><th>FC</th><th>CC</th><th>pH</th><th>TA</th><th>CYA</th><th>°F</th><th>By</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p id="chemEmpty" class="empty">No readings logged for this day.</p>
+</section>
+
+<section id="v-rotation" class="view">
+  <h2>Lifeguard rotation</h2>
+  <div class="two">
+    <div>
+      <input id="roDate" type="hidden"><p style="margin:0 0 4px"><b>Roster for <span id="roDayLbl"></span></b> <span class="muted">· Use the date bar above to change the day.</span></p>
+      <label class="drop" id="roDrop" style="margin-top:12px"><b>Upload the Paylocity schedule</b><span class="muted">Upload a screenshot of the daily or weekly schedule. AI lists the staff scheduled for the selected day.</span><input type="file" id="roFile" accept="image/*"></label>
+      <p id="roMsg" class="muted" aria-live="polite"></p>
+    </div>
+    <div class="card panel">
+      <h3>Scheduled staff</h3>
+      <div class="scroll"><table class="rv" id="rosterTable"><thead><tr><th>Include</th><th>Name</th><th>In</th><th>Out</th><th>Position</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p id="rosterEmpty" class="muted">No roster has been saved for this day. Upload a schedule screenshot or add staff manually.</p>
+      <div class="row"><button type="button" id="roAdd">Add staff member</button><button type="button" class="go" id="roSave">Save roster</button></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Build the rotation</h3>
+    <div class="grid">
+      <label>From<input id="rtStart" type="time" value="06:00"></label>
+      <label>To<input id="rtEnd" type="time" value="10:00"></label>
+      <label>Rotate every<select id="rtStep"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label>
+    </div>
+    <p class="muted" style="margin:12px 0 6px">Stands in priority order. When staffing is short, stands at the top are filled first.</p>
+    <div class="standpick" id="standPick"></div>
+    <div class="row"><input id="newStand" placeholder="Add a stand (e.g., DEEP)" maxlength="12" style="max-width:220px"><button type="button" id="addStand">Add stand</button></div>
+    <div class="row"><button type="button" class="go" id="rtBuild">Build rotation</button><button type="button" id="rtCopy">Copy as text</button><span id="rtMsg" class="muted"></span></div>
+    <div class="scroll" style="margin-top:12px"><table class="rot" id="rotTable"></table></div>
+  </div>
+</section>
+
+<section id="v-certs" class="view">
+  <h2>Certifications</h2>
+  <div class="two">
+    <div>
+      <label class="drop" id="xlDrop"><b>Import certification spreadsheet</b><span class="muted">Accepts .xlsx, .xls, or .csv files with either one column per certification or one row per certification.</span><input type="file" id="xlFile" accept=".xlsx,.xls,.csv"></label>
+      <p id="xlMsg" class="muted" aria-live="polite"></p>
+    </div>
+    <div class="card panel" id="xlMap" hidden>
+      <h3>Map spreadsheet columns</h3>
+      <div class="grid">
+        <label>Layout<select id="xlMode"><option value="wide">One column per certification</option><option value="long">One row per certification</option></select></label>
+        <label>Name column<select id="xlName"></select></label>
+        <label>Last name column (if separate)<select id="xlLast"></select></label>
+      </div>
+      <div id="xlWide" style="margin-top:10px"><p class="muted" style="margin:0 0 6px">Date columns to import. Each column header becomes the certification name.</p><div class="standpick" id="xlCols"></div></div>
+      <div id="xlLong" class="grid" style="margin-top:10px" hidden>
+        <label>Certification column<select id="xlType"></select></label>
+        <label>Expiration column<select id="xlExp"></select></label>
+      </div>
+      <p id="xlPrev" class="muted"></p>
+      <div class="row"><button type="button" class="go" id="xlGo">Import certifications</button></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px;align-items:end"><h3 style="margin:0 auto 0 0">Staff roster</h3><label style="max-width:240px">Show<select id="certFilter"><option value="all">Everyone</option><option value="due">Expired or expiring within 30 days</option></select></label></div>
+  <div class="scroll"><table class="stack" id="staffTable"><thead><tr><th>Name</th><th>Certifications</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p id="staffEmpty" class="empty">No certifications are on file. Import your spreadsheet above.</p>
+</section>
+
+<section id="v-incidents" class="view">
+  <h2>Incident reports</h2>
+  <div class="two">
+    <div>
+      <label class="drop" id="inDrop"><b>Upload a photo of a paper report</b><span class="muted">AI transcribes the form into the fields, and the photo is saved with the record.</span><input type="file" id="inFile" accept="image/*"></label>
+      <p id="inMsg" class="muted" aria-live="polite"></p>
+      <img id="inThumb" class="thumb" alt="Incident report photo" hidden>
+    </div>
+    <form class="card panel" id="inf">
+      <div class="grid">
+        <label>Date and time<input id="inAt" type="datetime-local" required></label>
+        <label>Location<input id="inLoc" maxlength="80" required></label>
+        <label>Type<select id="inType"><option>Injury</option><option>Rescue / assist</option><option>Illness</option><option>Fecal or vomit release</option><option>Behavior</option><option>Facility / equipment</option><option>Other</option></select></label>
+        <label>Staff on scene<input id="inStaff" maxlength="120"></label>
+      </div>
+      <label style="margin-top:10px">People involved<input id="inPeople" maxlength="160" placeholder="Use initials and approximate age for patrons"></label>
+      <label style="margin-top:10px">What happened<textarea id="inNotes" required></textarea></label>
+      <label style="margin-top:10px">Care and actions taken<textarea id="inActions" style="min-height:80px"></textarea></label>
+      <div class="row"><button class="go" type="submit">Save incident</button><button type="button" id="inClear">Clear</button></div>
+    </form>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 4px;align-items:end"><h3 style="margin:0 auto 0 0">Reports</h3><label style="max-width:220px">Show<select id="incFilter"><option value="day">Selected day</option><option value="7">Week ending that day</option><option value="all">All</option></select></label></div><ul class="list" id="incList"></ul>
+  <p id="incEmpty" class="empty">No incidents for this day.</p>
+</section>
+
+<section id="v-forms" class="view">
+  <h2>Forms</h2>
+  <div class="formbtns" id="formBtns"></div>
+  <p class="muted" style="margin-top:12px">Each button opens the corresponding Google Form in a new tab. Form links can be updated in <a href="#setup">Setup</a>.</p>
+</section>
+
+<section id="v-memberadmin" class="view">
+  <h2>Member page</h2>
+  <div class="two">
+    <div class="card panel">
+      <h3>Alerts and closures</h3>
+      <div class="row" style="margin-top:4px"><button type="button" class="go" id="mLightning">Lightning closure (30 min)</button><button type="button" id="mReopen">Reopen pool</button></div>
+      <div class="grid" style="margin-top:12px">
+        <label>Type<select id="mType"><option>Temporary closure</option><option>Lightning closure</option><option>Notice</option></select></label>
+        <label>Until (optional)<input id="mUntil" type="time"></label>
+      </div>
+      <label style="margin-top:10px">Message<input id="mMsg" maxlength="160" placeholder="e.g., Lap pool closed for maintenance"></label>
+      <div class="row"><button type="button" class="go" id="mPost">Post alert</button></div>
+      <ul class="list" id="mAlerts" style="margin-top:10px"></ul>
+    </div>
+    <div class="card">
+      <h3>Weekly pool schedule</h3>
+      <label class="drop" id="schDrop"><b>Upload this week’s schedule</b><span class="muted">Upload a photo or screenshot (up to two pages).</span><input type="file" id="schFile" accept="image/*" multiple></label>
+      <label style="margin-top:10px">Schedule title<input id="schLabel" maxlength="60" placeholder="e.g., Week of December 14"></label>
+      <p id="schMsg" class="muted"></p>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--ink)"><input type="checkbox" id="mShowStaff"> Show today’s lifeguards to members (first names only)</label>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Member website</h3>
+    <p style="margin:0">Members can view the public website at any time without logging in. It shows the pool status, alerts, today’s lifeguards (if enabled), and this week’s schedule, and it updates as soon as you post a change here. Staff records, incidents, and certifications are never shown there.</p>
+    <div class="row"><a class="btn go" href="./" target="_blank" rel="noopener">Open member website</a></div>
+  </div>
+</section>
+
+<section id="v-setup" class="view">
+  <h2>Setup</h2>
+  <form class="card panel" id="setf">
+    <div class="grid">
+      <label>Facility name<input id="stFac" maxlength="80"></label>
+      <label>Pool opens<input id="stOpen" type="time"></label>
+      <label>Pool closes<input id="stClose" type="time"></label>
+      <label>Pools (separated by commas)<input id="stPools" maxlength="160" placeholder="Main pool, Warm pool"></label>
+    </div>
+    <h3 style="margin-top:16px">Google Form links</h3>
+    <div class="grid">
+      <label>Swim test evaluation<input id="fmSwim" type="url" placeholder="https://forms.gle/…"></label>
+      <label>Lifeguard daily audit<input id="fmAudit" type="url" placeholder="https://forms.gle/…"></label>
+      <label>Weekly lifeguard drill<input id="fmDrill" type="url" placeholder="https://forms.gle/…"></label>
+    </div>
+    <div class="row"><button class="go" type="submit">Save setup</button></div>
+  </form>
+</section>
+
+</div></main>
+
+<style>
+#v-members{max-width:640px;margin-inline:auto}
+.mhead{background:linear-gradient(180deg,#05446b,#0a5f8f);color:#fff;border-radius:16px;overflow:hidden}
+.mhead .in{padding:18px 18px 16px}.mhead h1{font-size:34px}.mhead p{margin:4px 0 0;color:#cfeaf6}
+.mstat{margin-top:14px;border-radius:12px;padding:14px 16px;background:#11795a;color:#fff}.mstat b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif}
+.mstat.closed{background:#c8341f}.mstat.notice{background:#9a5c00}
+.msec{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.msec img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.names{display:flex;flex-wrap:wrap;gap:8px}.names span{background:var(--panel);border-radius:999px;padding:6px 12px;font-weight:600}
+</style>
+<section id="v-members" class="view band" style="padding-block:16px 40px">
+  <div class="mhead"><div class="in"><h1 id="mbFac">Pool</h1><p id="mbDate"></p><div class="mstat" id="mbStat"><b>Pool open</b><span id="mbHours"></span></div></div><div class="ropes"></div></div>
+  <div class="msec" id="mbAlertsSec"><h3>Alerts</h3><ul class="list" id="mbAlerts"></ul></div>
+  <div class="msec" id="mbStaffSec"><h3>Lifeguards on duty today</h3><div class="names" id="mbStaff"></div></div>
+  <div class="msec"><h3 id="mbSchTitle">This week's pool schedule</h3><div id="mbSch"><p class="muted">This week’s schedule has not been posted yet.</p></div></div>
+  <p class="muted" style="margin-top:18px">In an emergency, call 911. The pool closes for lightning and reopens 30 minutes after the last thunder or lightning within 6 miles of the Summit YMCA.</p>
+  <p class="staffonly-link muted"><a href="#today">Staff view</a></p>
+</section>
+
+<div id="toast" role="status"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="mText"></p><div class="row" style="justify-content:flex-end"><button type="button" id="mNo">Cancel</button><button type="button" class="go" id="mYes">Delete</button></div></div></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={facility:'Summit Area YMCA Aquatics',open:'05:30',close:'21:30',pools:['Hurst Pool','Buntin Pool'],stands:['H1','H2','B','B2','OFF'],forms:{swim:'https://forms.gle/PXMKuSFSxDvceFQHA',audit:'https://thesay.jotform.com/252876089015060',drill:'https://thesay.jotform.com/252876261657064'}};
+const S={settings:null,staff:[],chem:[],incidents:[],roster:null,rosterDate:null,mstatus:null,msch:[],mtoday:null};
+const cfg=()=>({...DEF,...(S.settings||{}),forms:{...DEF.forms,...((S.settings||{}).forms||{})}});
+const LIM={fc:{min:1,max:10,label:'FC',minS:'1.0',maxS:'10.0'},cc:{max:0.2,label:'CC'},ph:{min:7.2,max:7.8,label:'pH'},ta:{min:60,max:180,label:'TA'}};
+let db=null,sb=null,readOnly=false,DAY='';
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const nowLocal=()=>{const d=new Date();return ymd(d)+'T'+hm(d)};
+const pLocal=s=>{const[a,b='00:00']=String(s).split('T');const[y,m,dd]=a.split('-').map(Number);const[h,mi]=b.split(':').map(Number);return new Date(y,m-1,dd,h||0,mi||0)};
+const pDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pDate(s);d.setDate(d.getDate()+n);return ymd(d)};
+const mins=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return (h||0)*60+(m||0)};
+const tm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+const fT=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fD=d=>d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+const fTm=t=>t?fT(pLocal('2000-01-01T'+t)):'';
+const today=()=>ymd(new Date());
+const daysTo=s=>Math.round((pDate(s)-pDate(today()))/864e5);
+const num=v=>v===''||v==null||Number.isNaN(Number(v))?null:Number(v);
+const show=v=>v==null||v===''?'–':String(v);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const first=n=>String(n||'').trim().split(/[\s,]+/).filter(Boolean)[String(n).includes(',')?1:0]||String(n||'');
+const okUrl=u=>/^https:\/\//i.test(u||'');
+
+function el(t,a={},...kids){const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='value')e.value=v;else if(k==='checked')e.checked=!!v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3400)}
+function ask(text,yes='Delete'){return new Promise(r=>{$('mText').textContent=text;$('mYes').textContent=yes;$('modal').style.display='flex';const done=v=>{$('modal').style.display='none';r(v)};$('mYes').onclick=()=>done(true);$('mNo').onclick=()=>done(false);$('mYes').focus()})}
+function note(m){$('note').textContent=m||'';$('note').style.display=m?'block':'none'}
+
+// ---------- storage ----------
+const mem={};
+function memSync(col){const m=mem[col]||{};const arr=Object.entries(m).map(([id,d])=>({id,...d}));if(col==='staff')S.staff=arr;if(col==='chem')S.chem=arr;if(col==='incidents')S.incidents=arr;sortAll()}
+async function put(path,data){
+  if(readOnly){toast('You have view-only access to this page.');return false}
+  if(!db){const[col,id]=path.split('/');mem[col]=mem[col]||{};mem[col][id]=data;memSync(col);if(path==='settings/main')S.settings=data;if(path==='members/status')S.mstatus=data;if(path==='members/today')S.mtoday=data;if(path.startsWith('members/sched'))S.msch=[...S.msch.filter(x=>x.id!==id),{id,...data}];if(col==='rosters'&&id===$('roDate').value){S.roster=data}render();return true}
+  try{await db.doc(path).set(data);return true}
+  catch(e){if(e&&e.code==='invalid_argument'){readOnly=true;toast('You have view-only access to this page.')}else if(e&&e.code==='quota_exceeded')toast('Storage is full. Delete older records first.');else toast('Unable to save. Please try again.');return false}
+}
+async function del(path){
+  if(readOnly){toast('You have view-only access to this page.');return}
+  if(!db){const[col,id]=path.split('/');delete (mem[col]||{})[id];memSync(col);if(col==='members')S.msch=S.msch.filter(x=>x.id!==id);render();return}
+  try{await db.doc(path).delete()}catch(e){toast('Unable to delete. Please try again.')}
+}
+async function getDoc(path){if(!db){const[col,id]=path.split('/');const d=(mem[col]||{})[id];return d||null}try{const s=await db.doc(path).get();return s.exists?s.data():null}catch(e){return null}}
+function sortAll(){S.chem.sort((a,b)=>a.at<b.at?1:-1);S.incidents.sort((a,b)=>a.at<b.at?1:-1);S.staff.sort((a,b)=>a.name.localeCompare(b.name))}
+
+// ---------- images & AI ----------
+async function toCanvas(file,maxSide){let src;try{src=await createImageBitmap(file)}catch(e){src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=URL.createObjectURL(file)})}
+  const w=src.width,h=src.height,k=Math.min(1,maxSide/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+async function forAI(file){const c=await toCanvas(file,2000);return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+async function smallUrl(file,limit=190000){for(const[s,q]of[[1500,.72],[1200,.62],[950,.55],[750,.5],[600,.45]]){const c=await toCanvas(file,s);const u=c.toDataURL('image/jpeg',q);if(u.length<limit)return u}return null}
+async function aiRead(prompt,file){
+  if(!sb)throw{code:'images_unavailable'};
+  const blob=await forAI(file);
+  const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
+  const {data,error}=await sb.functions.invoke('read-photo',{body:{prompt,image:b64}});
+  if(error){const m=String(error.message||error);throw{code:/404|not found|Failed to send/i.test(m)?'images_unavailable':'upstream_error'}}
+  if(!data||data.error)throw{code:(data&&data.code)||'invalid_json'};
+  return data.result;
+}
+function aiErr(e){const c=e&&e.code;return c==='images_unavailable'?'Photo reading is not set up yet (see step 5 of the setup guide). Enter the information manually for now.':c==='not_granted'?'AI reading was not permitted. Enter the information manually.':c==='rate_limited'?'Too many requests. Please try again in a minute.':c==='image_rejected'?'The photo could not be read. Please try a clearer, closer image.':c==='invalid_json'?'The photo could not be interpreted. Try a clearer image or enter the information manually.':'The photo could not be read. Try again or enter the information manually.'}
+function dropBusy(id,on){$(id).classList.toggle('busy',on)}
+
+// ---------- checks ----------
+function flags(r){const out=[];const c=(k,v)=>{if(v==null)return;const L=LIM[k];if(L.min!=null&&v<L.min)out.push(L.label+' '+v+' < '+(L.minS||L.min));if(L.max!=null&&v>L.max)out.push(L.label+' '+v+' > '+(L.maxS||L.max))};c('fc',r.fc);c('cc',r.cc);c('ph',r.ph);c('ta',r.ta);return out}
+const certStatus=c=>{if(!c.expires)return'ok';const d=daysTo(c.expires);return d<0?'expired':d<=30?'soon':'ok'};
+
+// ---------- header & today ----------
+function activeAlerts(){const st=S.mstatus||{};const now=new Date();return (st.alerts||[]).filter(a=>!a.until||!a.date||pLocal(a.date+'T'+a.until)>now||a.date>today())}
+function statusOf(){const al=activeAlerts();const cl=al.find(a=>a.type!=='Notice');if(cl)return{cls:'closed',title:cl.type==='Lightning closure'?'Closed for lightning':'Pool closed',sub:(cl.message||'')+(cl.until?(cl.message?' ':'')+'Expected to reopen at '+fTm(cl.until)+'.':'')};const c=cfg(),now=new Date(),m=now.getHours()*60+now.getMinutes();if(m<mins(c.open)||m>=mins(c.close))return{cls:'notice',title:'Pool currently closed',sub:'Today’s hours: '+fTm(c.open)+'–'+fTm(c.close)+'.'};return{cls:'',title:'Pool open',sub:'Today’s hours: '+fTm(c.open)+'–'+fTm(c.close)+'.'}}
+function rel(d){const n=daysTo(d);return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':n>1?'In '+n+' days':(-n)+' days ago'}
+const longD=d=>pDate(d).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+function setDay(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return;DAY=d;$('dayPick').value=d;$('roDate').value=d;$('cDay').value=d;$('chemDate').value=d;
+  if(!$('inNotes').value.trim())$('inAt').value=d+'T'+hm(new Date());
+  $('dayWhen').replaceChildren(rel(d),el('small',{},longD(d)));$('dayBar').classList.toggle('away',d!==today());
+  for(const b of document.querySelectorAll('#dayChips button'))b.classList.toggle('on',addDays(today(),Number(b.dataset.off))===d);
+  $('roDayLbl').textContent=fD(pDate(d));$('cDayLbl').textContent=fD(pDate(d));$('rvDone').hidden=true;
+  loadRoster();loadRotation();render()}
+$('dPrev').onclick=()=>setDay(addDays(DAY,-1));$('dNext').onclick=()=>setDay(addDays(DAY,1));
+$('dayPick').addEventListener('change',()=>setDay($('dayPick').value));
+for(const b of document.querySelectorAll('#dayChips button'))b.onclick=()=>setDay(addDays(today(),Number(b.dataset.off)));
+function header(){
+  const c=cfg();$('facTitle').textContent=c.facility||'Aquatics operations';
+  $('todayLine').textContent=new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · Hours: '+fTm(c.open)+'–'+fTm(c.close);
+  const y=addDays(today(),-1),n=S.chem.filter(r=>r.at.slice(0,10)===y).length;$('fChem').textContent=n?n+' entered':'Not entered';$('figChem').classList.toggle('alarm',!n);
+  $('fOn').textContent=S.rosterDate===today()&&S.roster?(S.roster.shifts||[]).filter(s=>s.use!==false).length:'–';
+  $('fCerts').textContent=S.staff.flatMap(s=>s.certs||[]).filter(x=>certStatus(x)!=='ok').length;$('figCerts').classList.toggle('alarm',S.staff.some(s=>(s.certs||[]).some(x=>certStatus(x)==='expired')));
+  const oi=S.incidents.filter(i=>i.status!=='closed').length;$('fInc').textContent=oi;$('figInc').classList.toggle('alarm',oi>0);
+}
+function formLinks(box,big){box.replaceChildren();const f=cfg().forms;const items=[['swim','Swim test evaluation','Record a swim test result'],['audit','Lifeguard daily audit','Complete today’s on-deck audit'],['drill','Weekly lifeguard drill','Record this week’s drill']];
+  for(const[k,t,s]of items){const u=f[k];if(big)box.append(okUrl(u)?el('a',{href:u,target:'_blank',rel:'noopener'},el('b',{},t),el('span',{},s+' · Opens in Google Forms')):el('a',{href:'#setup',class:'unset'},el('b',{},t),el('span',{},'Add the form link in Setup.')));
+  else box.append(okUrl(u)?el('a',{class:'btn',href:u,target:'_blank',rel:'noopener'},t):el('a',{class:'btn',href:'#setup'},t+' (link needed)'))}}
+function renderToday(){
+  const isT=DAY===today();$('dayTitle').textContent=isT?'Today at the pool':rel(DAY)+': '+longD(DAY);$('guardsTitle').textContent=isT?'Guards on today':'Guards on '+fD(pDate(DAY));
+  const st=statusOf();$('tStatus').replaceChildren(el('p',{class:st.cls==='closed'?'bad':st.cls?'warn':'good',style:'font-size:20px;margin:0'},st.title),el('p',{class:'muted',style:'margin:2px 0 0'},st.sub),isT?null:el('p',{class:'muted',style:'margin:6px 0 0'},'Member status reflects current conditions, not the selected day.'));
+  const g=$('tGuards');g.replaceChildren();
+  const rs=S.rosterDate===DAY&&S.roster?(S.roster.shifts||[]).filter(s=>s.use!==false):[];
+  if(!rs.length)g.append(el('p',{class:'empty'},'No roster has been saved for '+(isT?'today':fD(pDate(DAY)))+'. Upload the Paylocity schedule on the Rotation tab.'));
+  else g.append(el('ul',{class:'list'},rs.slice().sort((a,b)=>a.start<b.start?-1:1).map(s=>el('li',{},el('b',{},s.name),el('span',{class:'muted'},fTm(s.start)+'–'+fTm(s.end))))));
+  const al=$('tAlerts');al.replaceChildren();
+  const y=addDays(DAY,-1);if(y<today()&&!S.chem.some(r=>r.at.slice(0,10)===y))al.append(el('li',{},el('span',{},'The chemical log for '+(isT?'yesterday':fD(pDate(y)))+' has not been entered'),el('a',{href:'#chem',onclick:()=>{$('chemDate').value=y}},'Upload log')));
+  const bad=S.chem.filter(r=>r.at.slice(0,10)>=y&&r.at.slice(0,10)<=DAY&&flags(r).length);for(const r of bad)al.append(el('li',{},el('span',{},(r.pool||'Pool')+' · '+fD(pLocal(r.at))+' '+fT(pLocal(r.at))),el('span',{class:'bad'},flags(r).join('; '))));
+  for(const s of S.staff)for(const c of s.certs||[]){const k=certStatus(c),lapse=c.expires&&c.expires<DAY&&k!=='expired';if(lapse){al.append(el('li',{},el('span',{},el('b',{},s.name),' · '+c.type),el('span',{class:'bad'},'Expires before '+fD(pDate(DAY)))));continue}if(k==='ok')continue;const d=daysTo(c.expires);al.append(el('li',{},el('span',{},el('b',{},s.name),' · '+c.type),el('span',{class:k==='expired'?'bad':'warn'},d<0?'Expired '+fD(pDate(c.expires)):'Expires in '+d+' day'+(d===1?'':'s'))))}
+  for(const i of S.incidents.filter(i=>i.status!=='closed'))al.append(el('li',{},el('span',{},el('b',{},i.type),' · '+i.location),el('a',{href:'#incidents'},'Open')));
+  if(!al.children.length)al.append(el('li',{},el('span',{class:'good'},'No action items.')));
+  formLinks($('tForms'),false);
+}
+
+// ---------- chem ----------
+let rv=[];
+function poolOpts(v){const ps=cfg().pools;const s=el('select',{},ps.map(p=>el('option',{value:p},p)));s.value=ps.includes(v)?v:ps[0];return s}
+function matchPool(name){const ps=cfg().pools;if(!name)return ps[0];const n=String(name).toLowerCase();return ps.find(p=>p.toLowerCase()===n)||ps.find(p=>n.includes(p.toLowerCase().split(' ')[0])||p.toLowerCase().includes(n))||ps[0]}
+function renderRv(){
+  const tb=$('rvTable').tBodies[0];tb.replaceChildren();
+  rv.forEach((r,i)=>{const cells=['time','pool','fc','tc','ph','ta','cya','temp','by'].map(k=>{if(k==='pool'){const s=poolOpts(r.pool);s.onchange=()=>{r.pool=s.value};return el('td',{},s)}
+      const inp=el('input',{value:r[k]==null?'':r[k],type:k==='time'?'time':k==='by'?'text':'number',step:'any','aria-label':k,style:k==='by'?'width:64px':k==='time'?'':'width:72px'});inp.oninput=()=>{r[k]=k==='time'||k==='by'?inp.value:num(inp.value);rvFlags()};return el('td',{},inp)});
+    tb.append(el('tr',{},cells,el('td',{},el('button',{type:'button',class:'x',onclick:()=>{rv.splice(i,1);renderRv()}},'×'))))});
+  $('rvSave').disabled=!rv.length;rvFlags();
+}
+function rvFlags(){const f=[];rv.forEach(r=>{const cc=r.fc!=null&&r.tc!=null?Math.round((r.tc-r.fc)*100)/100:null;const x=flags({...r,cc});if(x.length)f.push((r.time||'?')+': '+x.join(', '))});$('rvFlags').textContent=f.length?'Out of range: '+f.join(' · '):''}
+let chemPhoto=null;
+$('chemFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('chemThumb').src=URL.createObjectURL(f);$('chemThumb').hidden=false;dropBusy('chemDrop',true);$('chemMsg').textContent='Reading the log…';
+  chemPhoto=await smallUrl(f).catch(()=>null);
+  const prompt=`This photo shows a swimming pool chemical test log sheet (handwritten or printed). Extract every test row.\nReply with only JSON: {"date":"YYYY-MM-DD or null","readings":[{"time":"HH:MM 24-hour","pool":"pool name as written or null","fc":number|null,"tc":number|null,"ph":number|null,"ta":number|null,"cya":number|null,"temp":number|null,"by":"initials or null"}]}\nfc = free chlorine, tc = total chlorine, ta = total alkalinity, cya = cyanuric acid, temp = water temperature in °F. Use null for anything blank or unreadable. Never guess a number. Pools at this facility: ${cfg().pools.join(', ')}.`;
+  try{const out=await aiRead(prompt,f);const list=Array.isArray(out&&out.readings)?out.readings:[];
+    rv=list.map(r=>({time:/^\d{1,2}:\d{2}$/.test(r.time||'')?(r.time.length===4?'0'+r.time:r.time):'',pool:matchPool(r.pool),fc:num(r.fc),tc:num(r.tc),ph:num(r.ph),ta:num(r.ta),cya:num(r.cya),temp:num(r.temp),by:r.by||''}));
+    if(out&&/^\d{4}-\d{2}-\d{2}$/.test(out.date||''))$('chemDate').value=out.date;
+    $('chemMsg').textContent=rv.length?'Found '+rv.length+' reading'+(rv.length===1?'':'s')+'. Verify each reading against the log, then save.':'No readings were found. Add them manually.';renderRv()}
+  catch(err){$('chemMsg').textContent=aiErr(err)}finally{dropBusy('chemDrop',false)}});
+$('rvAdd').onclick=()=>{rv.push({time:'',pool:cfg().pools[0],fc:null,tc:null,ph:null,ta:null,cya:null,temp:null,by:''});renderRv()};
+$('rvSave').onclick=async()=>{const date=$('chemDate').value;if(!date){toast('Select the log date.');return}
+  if(rv.some(r=>!r.time)){toast('Each reading needs a time.');return}
+  $('rvSave').disabled=true;let pid=null;
+  if(chemPhoto){pid='p'+uid();await put('photos/'+pid,{kind:'chem',date,url:chemPhoto})}
+  let n=0;for(const r of rv){const cc=r.fc!=null&&r.tc!=null?Math.round((r.tc-r.fc)*100)/100:null;if(await put('chem/'+uid(),{at:date+'T'+r.time,pool:r.pool,fc:r.fc,tc:r.tc,cc,ph:r.ph,ta:r.ta,cya:r.cya,temp:r.temp,by:r.by,photo:pid,source:pid?'photo':'manual'}))n++}
+  toast(n+' reading'+(n===1?'':'s')+' saved');rv=[];chemPhoto=null;$('chemThumb').hidden=true;$('chemMsg').textContent='';renderRv();renderChem();
+  if(date!==DAY){const d=$('rvDone');d.hidden=false;d.replaceChildren('Saved to '+fD(pDate(date))+'. ',el('button',{type:'button',class:'x',onclick:()=>setDay(date)},'Go to that day'))}};
+function renderChem(){
+  const day=DAY||today(),tb=$('chemTable').tBodies[0];tb.replaceChildren();
+  const rs=S.chem.filter(r=>r.at.slice(0,10)===day).slice().reverse();
+  $('chemEmpty').style.display=rs.length?'none':'block';$('chemTable').style.display=rs.length?'':'none';
+  for(const r of rs){const f=flags(r);tb.append(el('tr',{class:f.length?'flag':''},el('td',{},fT(pLocal(r.at))),el('td',{},r.pool||'–'),el('td',{},show(r.fc)),el('td',{},show(r.cc)),el('td',{},show(r.ph)),el('td',{},show(r.ta)),el('td',{},show(r.cya)),el('td',{},show(r.temp)),el('td',{},r.by||'–'),el('td',{},f.length?el('span',{class:'bad'},f.join('; ')):el('span',{class:'good'},'In range')),el('td',{},el('button',{type:'button',class:'x',onclick:async()=>{if(await ask('Delete this reading from the log?'))del('chem/'+r.id)}},'Delete'))))}
+}
+$('cDay').addEventListener('change',renderChem);
+
+// ---------- roster & rotation ----------
+let roster=[];let unsubRoster=null;let pendingRot=null;
+async function loadRotation(){const d=DAY;lastRot=null;renderRot();$('rtMsg').textContent='';pendingRot=null;const r=await getDoc('rotations/'+d);if(d!==DAY||!r)return;$('rtStart').value=r.start||$('rtStart').value;$('rtEnd').value=r.end||$('rtEnd').value;if(r.step)$('rtStep').value=String(r.step);if(Array.isArray(r.stands))pick=new Set(r.stands);renderStands();pendingRot=d;tryRestore()}
+function tryRestore(){if(pendingRot&&pendingRot===DAY&&S.rosterDate===DAY&&roster.length){pendingRot=null;doBuild(false)}}
+function loadRoster(){const d=$('roDate').value;roster=[];renderRoster();if(unsubRoster){unsubRoster();unsubRoster=null}
+  if(!db){const x=(mem.rosters||{})[d];S.roster=x||null;S.rosterDate=d;roster=x?(x.shifts||[]).map(s=>({...s})):[];renderRoster();header();renderToday();tryRestore();return}
+  unsubRoster=db.doc('rosters/'+d).onSnapshot(s=>{S.roster=s.exists?s.data():null;S.rosterDate=d;roster=S.roster?(S.roster.shifts||[]).map(x=>({...x})):[];renderRoster();header();renderToday();tryRestore()},()=>{})}
+let todayRoster=null;
+function renderRoster(){
+  const tb=$('rosterTable').tBodies[0];tb.replaceChildren();$('rosterEmpty').style.display=roster.length?'none':'block';
+  roster.forEach((s,i)=>{const use=el('input',{type:'checkbox',checked:s.use!==false,'aria-label':'Include in rotation'});use.onchange=()=>{s.use=use.checked};
+    const f=(k,type)=>{const x=el('input',{value:s[k]||'',type,'aria-label':k});x.oninput=()=>{s[k]=x.value};return el('td',{},x)};
+    tb.append(el('tr',{},el('td',{},use),f('name','text'),f('start','time'),f('end','time'),f('position','text'),el('td',{},el('button',{type:'button',class:'x',onclick:()=>{roster.splice(i,1);renderRoster()}},'×'))))});
+}
+$('roDate').addEventListener('change',loadRoster);
+$('roFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const d=$('roDate').value;
+  dropBusy('roDrop',true);$('roMsg').textContent='Reading the schedule…';
+  const dl=pDate(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const prompt=`This is a screenshot of a staff schedule from Paylocity. List everyone scheduled to work on ${dl} (${d}). If the screenshot shows several days, use only that date's column or rows. If it shows no dates, list every shift shown.\nReply with only JSON: {"shifts":[{"name":"First Last","start":"HH:MM","end":"HH:MM","position":"job or department as shown, or null"}]}\nUse 24-hour times. Do not invent anyone or any time; skip shifts you cannot read.`;
+  try{const out=await aiRead(prompt,f);const list=Array.isArray(out&&out.shifts)?out.shifts:[];const t=v=>/^\d{1,2}:\d{2}$/.test(v||'')?(v.length===4?'0'+v:v):'';
+    roster=list.filter(s=>s&&s.name).map(s=>({name:String(s.name).slice(0,60),start:t(s.start),end:t(s.end),position:s.position?String(s.position).slice(0,40):'',use:!s.position||/guard|aquatic|pool|swim/i.test(s.position)}));
+    $('roMsg').textContent=roster.length?'Found '+roster.length+(roster.length===1?' staff member.':' staff members.')+' Clear the checkbox for anyone not lifeguarding, correct any times, then save.':'No staff were found for that day. Check the date or add staff manually.';renderRoster()}
+  catch(err){$('roMsg').textContent=aiErr(err)}finally{dropBusy('roDrop',false)}});
+$('roAdd').onclick=()=>{roster.push({name:'',start:$('rtStart').value,end:$('rtEnd').value,position:'Lifeguard',use:true});renderRoster()};
+$('roSave').onclick=async()=>{const d=$('roDate').value;const shifts=roster.filter(s=>s.name.trim()).map(s=>({name:s.name.trim(),start:s.start,end:s.end,position:s.position||'',use:s.use!==false}));
+  if(await put('rosters/'+d,{date:d,shifts})){toast('Roster saved.');if(d===today()&&(S.mstatus||{}).showStaff)await publishToday(shifts)}};
+async function publishToday(shifts){const names=[...new Set(shifts.filter(s=>s.use!==false).map(s=>first(s.name)))];await put('members/today',{date:today(),names})}
+
+function stands(){return (S.settings&&S.settings.stands)||DEF.stands}
+let pick=null;
+function renderStands(){const box=$('standPick');box.replaceChildren();const all=stands();if(!pick)pick=new Set(all);
+  all.forEach((s,i)=>{const c=el('input',{type:'checkbox',checked:pick.has(s)});c.onchange=()=>{c.checked?pick.add(s):pick.delete(s)};
+    box.append(el('label',{},c,s,i>0?el('button',{type:'button',class:'x',style:'min-height:28px;padding:0 6px','aria-label':'Move '+s+' up',onclick:e=>{e.preventDefault();const a=[...all];[a[i-1],a[i]]=[a[i],a[i-1]];saveStands(a)}},'↑'):null,DEF.stands.includes(s)?null:el('button',{type:'button',class:'x',style:'min-height:28px;padding:0 6px','aria-label':'Remove '+s,onclick:e=>{e.preventDefault();saveStands(all.filter(x=>x!==s))}},'×')))})}
+async function saveStands(a){const s={...cfg(),stands:a};if(!S.settings&&!db)S.settings=s;await put('settings/main',s);S.settings=s;renderStands()}
+$('addStand').onclick=()=>{const v=$('newStand').value.trim().toUpperCase();if(!v)return;if(stands().includes(v)){toast(v+' is already a stand.');return}pick&&pick.add(v);$('newStand').value='';const a=[...stands()];const o=a.indexOf('OFF');o>=0?a.splice(o,0,v):a.push(v);saveStands(a)};
+
+let lastRot=null;
+function buildRotation(guards,standList,start,end,step){
+  const P=standList.filter(s=>s!=='OFF'),hasOff=standList.includes('OFF'),seq=[...P,'OFF'],slots=[];
+  let prev=new Map();const offSince=new Map();
+  for(let t=start,k=0;t<end;t+=step,k++){
+    const A=guards.filter(g=>mins(g.start)<=t&&mins(g.end)>t),at=new Map(),taken=new Set();
+    const cont=A.filter(g=>prev.has(g.name)).sort((x,y)=>seq.indexOf(prev.get(y.name))-seq.indexOf(prev.get(x.name)));
+    for(const g of cont){const p=prev.get(g.name);if(p==='OFF'){at.set(g.name,'OFF');continue}
+      const nx=seq[seq.indexOf(p)+1];if(nx&&nx!=='OFF'&&!taken.has(nx)){at.set(g.name,nx);taken.add(nx)}else{at.set(g.name,'OFF');offSince.set(g.name,k)}}
+    for(const g of A)if(!prev.has(g.name)){at.set(g.name,'OFF');offSince.set(g.name,-1)}
+    const pool=()=>A.filter(g=>at.get(g.name)==='OFF').sort((x,y)=>(offSince.get(x.name)??0)-(offSince.get(y.name)??0));
+    for(const s of P){if(taken.has(s))continue;const p=pool();const g=p.find(x=>offSince.get(x.name)!==k)||p[0];if(!g)break;at.set(g.name,s);taken.add(s)}
+    for(let i=0;i<P.length;i++){if(taken.has(P[i]))continue;for(let j=P.length-1;j>i;j--){if(taken.has(P[j])){const who=[...at].find(([,v])=>v===P[j])[0];at.set(who,P[i]);taken.delete(P[j]);taken.add(P[i]);break}}}
+    const row={t,cells:{},off:[],unc:P.filter(s=>!taken.has(s)),noBreak:false};
+    for(const g of A){const p=at.get(g.name);if(p==='OFF')row.off.push(g.name);else row.cells[p]=g.name}
+    row.noBreak=hasOff&&A.length>0&&!row.off.length&&!row.unc.length;
+    prev=at;slots.push(row)}
+  return{P,hasOff,slots};
+}
+function doBuild(save){
+  const g=roster.filter(s=>s.use!==false&&s.name.trim()&&s.start&&s.end);if(!g.length){$('rtMsg').textContent='Add the day’s lifeguards first.';return}
+  const sl=stands().filter(s=>pick.has(s));if(!sl.filter(s=>s!=='OFF').length){$('rtMsg').textContent='Select at least one stand.';return}
+  const a=mins($('rtStart').value),b=mins($('rtEnd').value),step=Number($('rtStep').value);if(b<=a){$('rtMsg').textContent='The end time must be after the start time.';return}
+  if((b-a)/step>200){$('rtMsg').textContent='That window contains too many rotations. Please shorten it.';return}
+  lastRot=buildRotation(g,sl,a,b,step);renderRot();
+  const unc=lastRot.slots.filter(s=>s.unc.length).length,nb=lastRot.slots.filter(s=>s.noBreak).length;
+  $('rtMsg').textContent=unc?unc+' rotation'+(unc===1?' has':'s have')+' an empty stand.':nb?'No one has an OFF break during '+nb+' rotation'+(nb===1?'':'s')+'.':'All stands are covered.';
+  const lapsed=g.filter(x=>{const st=S.staff.find(s=>norm(s.name)===norm(x.name));return st&&!(st.certs||[]).some(c=>/lifeguard/i.test(c.type)&&!/instructor|manage/i.test(c.type)&&c.expires>=$('roDate').value)}).map(x=>x.name);
+  if(lapsed.length)$('rtMsg').textContent+=' No current lifeguard certification on file for: '+lapsed.join(', ')+'.';
+  $('rtMsg').className=unc||lapsed.length?'bad':nb?'warn':'good';
+  if(save)put('rotations/'+$('roDate').value,{date:$('roDate').value,start:$('rtStart').value,end:$('rtEnd').value,step,stands:sl,text:rotText()});
+  else $('rtMsg').textContent='Saved rotation for '+fD(pDate(DAY))+'. '+$('rtMsg').textContent;
+}
+$('rtBuild').onclick=()=>doBuild(true);
+function renderRot(){const t=$('rotTable');t.replaceChildren();if(!lastRot)return;const{P,hasOff,slots}=lastRot;
+  t.append(el('thead',{},el('tr',{},el('th',{},'Time'),P.map(p=>el('th',{},p)),el('th',{},hasOff?'OFF':'Extra'))));
+  t.append(el('tbody',{},slots.map(r=>el('tr',{},el('td',{class:'t'},fTm(tm(r.t))),P.map(p=>r.cells[p]?el('td',{},first(r.cells[p])):el('td',{class:'unc'},r.unc.includes(p)?'EMPTY':'–')),el('td',{class:'off'},r.off.map(first).join(', ')||'–')))))}
+function rotText(){if(!lastRot)return'';const{P,hasOff,slots}=lastRot;const w=10;const L=['Rotation '+fD(pDate($('roDate').value)),['Time'.padEnd(9),...P.map(p=>p.padEnd(w)),hasOff?'OFF':'Extra'].join('')];for(const r of slots)L.push([fTm(tm(r.t)).padEnd(9),...P.map(p=>(r.cells[p]?first(r.cells[p]):r.unc.includes(p)?'EMPTY':'-').padEnd(w)),r.off.map(first).join(', ')].join(''));return L.join('\n')}
+$('rtCopy').onclick=async()=>{if(!lastRot){toast('Build a rotation first.');return}try{await navigator.clipboard.writeText(rotText());toast('Rotation copied.')}catch(e){toast('Copying was blocked. Select the table and copy it manually.')}};
+
+// ---------- certs ----------
+let xl=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
+function cellDate(v){if(v==null||v==='')return null;
+  if(v instanceof Date&&!isNaN(v))return ymd(new Date(v.getTime()+12*3600e3));
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+  const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad(m[1])+'-'+pad(m[2])}
+  const d=new Date(s);return isNaN(d)?null:ymd(d)}
+const norm=n=>{let s=String(n||'').trim();if(s.includes(',')){const[a,b]=s.split(',');s=b+' '+a}return s.toLowerCase().replace(/[^a-z]/g,'')};
+const tidy=n=>{let s=String(n||'').trim().replace(/\s+/g,' ');if(s.includes(',')){const[a,b]=s.split(',');s=(b||'').trim()+' '+a.trim()}return s};
+$('xlFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('xlMsg').textContent='Reading '+f.name+'…';
+  try{await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+    const hi=rows.findIndex(r=>r.filter(c=>typeof c==='string'&&c.trim()).length>=2);if(hi<0)throw new Error('nohead');
+    const head=rows[hi].map((h,i)=>String(h||'').trim()||'Column '+(i+1));const body=rows.slice(hi+1).filter(r=>r.some(c=>c!==''&&c!=null));
+    xl={head,body};setupMap();$('xlMsg').textContent=body.length+' rows found in "'+wb.SheetNames[0]+'". Confirm the column mapping below.'}
+  catch(err){$('xlMsg').textContent=err&&err.message==='nohead'?'No header row was found in that spreadsheet.':'The file could not be read. Save it as .xlsx or .csv and try again.'}});
+function setupMap(){const{head,body}=xl;const opts=(sel,withNone)=>{sel.replaceChildren(...(withNone?[el('option',{value:''},'None')]:[]),...head.map((h,i)=>el('option',{value:i},h)))};
+  opts($('xlName'));opts($('xlLast'),true);opts($('xlType'));opts($('xlExp'));
+  const fi=(re)=>head.findIndex(h=>re.test(h));
+  const full=fi(/^(full\s*)?name$|employee|staff/i),fn=fi(/first/i),ln=fi(/last/i);
+  if(full>=0){$('xlName').value=full}else if(fn>=0){$('xlName').value=fn;if(ln>=0)$('xlLast').value=ln}
+  const ty=fi(/cert|course|training|type/i),ex=fi(/exp|valid|due|renew/i);
+  const dateCols=head.map((h,i)=>i).filter(i=>{const v=body.slice(0,30).map(r=>r[i]).filter(x=>x!==''&&x!=null);return v.length&&v.filter(x=>cellDate(x)).length>=v.length*0.6});
+  $('xlMode').value=ty>=0&&ex>=0&&!dateCols.filter(i=>i!==ex).length?'long':'wide';if(ty>=0)$('xlType').value=ty;if(ex>=0)$('xlExp').value=ex;
+  const box=$('xlCols');box.replaceChildren();head.forEach((h,i)=>{if(!dateCols.includes(i))return;box.append(el('label',{},el('input',{type:'checkbox',checked:true,'data-i':i}),h))});
+  if(!dateCols.length)box.append(el('span',{class:'muted'},'No date columns were detected.'));
+  modeUI();$('xlMap').hidden=false;}
+function modeUI(){const w=$('xlMode').value==='wide';$('xlWide').hidden=!w;$('xlLong').hidden=w;preview()}
+$('xlMode').onchange=modeUI;for(const i of['xlName','xlLast','xlType','xlExp'])$(i).onchange=preview;
+function parsedCerts(){if(!xl)return[];const{head,body}=xl;const ni=Number($('xlName').value),li=$('xlLast').value===''?null:Number($('xlLast').value),out=new Map();
+  const nameOf=r=>tidy(li==null?r[ni]:String(r[ni]||'')+' '+String(r[li]||''));
+  for(const r of body){const name=nameOf(r);if(!name)continue;const key=norm(name);if(!out.has(key))out.set(key,{name,certs:[]});const o=out.get(key);
+    if($('xlMode').value==='wide'){for(const c of document.querySelectorAll('#xlCols input:checked')){const i=Number(c.dataset.i);const d=cellDate(r[i]);if(d)o.certs.push({type:head[i],expires:d})}}
+    else{const t=String(r[Number($('xlType').value)]||'').trim(),d=cellDate(r[Number($('xlExp').value)]);if(t&&d)o.certs.push({type:t,expires:d})}}
+  return[...out.values()].filter(o=>o.certs.length)}
+function preview(){const p=parsedCerts();const n=p.reduce((s,o)=>s+o.certs.length,0);$('xlPrev').textContent=p.length?`Ready to import ${n} certifications for ${p.length} staff ${p.length===1?'member':'members'} (e.g., ${p[0].name}: ${p[0].certs.slice(0,2).map(c=>c.type+' '+c.expires).join(', ')}).`:'No certifications match the selected columns.'}
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#xlCols'))preview()});
+$('xlGo').onclick=async()=>{const p=parsedCerts();if(!p.length){toast('There is nothing to import.');return}$('xlGo').disabled=true;let added=0,upd=0;
+  for(const o of p){const ex=S.staff.find(s=>norm(s.name)===norm(o.name));
+    if(ex){const m=new Map((ex.certs||[]).map(c=>[c.type,c]));for(const c of o.certs)m.set(c.type,c);const{id,...rest}=ex;if(await put('staff/'+ex.id,{...rest,certs:[...m.values()]}))upd++}
+    else if(await put('staff/'+uid(),{name:o.name,certs:o.certs}))added++}
+  $('xlGo').disabled=false;toast(`Import complete: ${added} added, ${upd} updated.`);$('xlMsg').textContent=`Import complete: ${added} staff ${added===1?'member':'members'} added and ${upd} updated.`;$('xlMap').hidden=true;xl=null};
+function renderStaff(){const tb=$('staffTable').tBodies[0];tb.replaceChildren();const due=$('certFilter').value==='due';
+  const list=S.staff.filter(s=>!due||(s.certs||[]).some(c=>certStatus(c)!=='ok'));
+  $('staffEmpty').style.display=list.length?'none':'block';$('staffEmpty').textContent=S.staff.length?'No certifications are expired or expiring within 30 days.':'No certifications are on file. Import your spreadsheet above.';$('staffTable').style.display=list.length?'':'none';
+  for(const s of list){tb.append(el('tr',{},el('td',{},el('b',{},s.name)),el('td',{},(s.certs||[]).slice().sort((a,b)=>a.expires<b.expires?-1:1).map(c=>el('span',{class:'chip '+certStatus(c)},c.type+' · '+(c.expires?fD(pDate(c.expires)):'no date')))),el('td',{},el('button',{type:'button',class:'x',onclick:async()=>{if(await ask('Remove '+s.name+' and their certifications?','Remove'))del('staff/'+s.id)}},'Remove'))))}}
+$('certFilter').onchange=renderStaff;
+
+// ---------- incidents ----------
+let inPhoto=null;
+$('inFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('inThumb').src=URL.createObjectURL(f);$('inThumb').hidden=false;dropBusy('inDrop',true);$('inMsg').textContent='Reading the report…';
+  inPhoto=await smallUrl(f).catch(()=>null);if(!inPhoto)$('inMsg').textContent='The photo is too large to store, but the transcription will still be saved.';
+  const types=[...$('inType').options].map(o=>o.value);
+  const prompt=`This photo shows a handwritten pool incident report form. Transcribe it faithfully.\nReply with only JSON: {"date":"YYYY-MM-DD or null","time":"HH:MM 24-hour or null","location":"string or null","type":one of ${JSON.stringify(types)} or null,"people":"people involved as written or null","staff":"staff named on the form or null","what_happened":"the description as written","actions":"care and actions taken as written or null"}\nCopy the writer's words; do not summarize or add anything that isn't on the form. Write [illegible] for words you cannot read.`;
+  try{const o=await aiRead(prompt,f);
+    if(o.date&&/^\d{4}-\d{2}-\d{2}$/.test(o.date))$('inAt').value=o.date+'T'+(/^\d{1,2}:\d{2}$/.test(o.time||'')?(o.time.length===4?'0'+o.time:o.time):'12:00');
+    if(o.location)$('inLoc').value=String(o.location).slice(0,80);if(o.type&&types.includes(o.type))$('inType').value=o.type;
+    if(o.people)$('inPeople').value=String(o.people).slice(0,160);if(o.staff)$('inStaff').value=String(o.staff).slice(0,120);
+    if(o.what_happened)$('inNotes').value=String(o.what_happened);if(o.actions)$('inActions').value=String(o.actions);
+    $('inMsg').textContent='Fields were filled in from the photo. Verify each one against the paper report, then save.'}
+  catch(err){$('inMsg').textContent=aiErr(err)}finally{dropBusy('inDrop',false)}});
+$('incFilter').onchange=renderInc;
+function clearInc(){$('inf').reset();$('inAt').value=(DAY||today())+'T'+hm(new Date());inPhoto=null;$('inThumb').hidden=true;$('inMsg').textContent=''}
+$('inClear').onclick=clearInc;
+$('inf').addEventListener('submit',async e=>{e.preventDefault();let pid=null;
+  if(inPhoto){pid='p'+uid();if(!await put('photos/'+pid,{kind:'incident',url:inPhoto}))pid=null}
+  const i={at:$('inAt').value||nowLocal(),location:$('inLoc').value.trim(),type:$('inType').value,people:$('inPeople').value.trim(),staff:$('inStaff').value.trim(),notes:$('inNotes').value.trim(),actions:$('inActions').value.trim(),photo:pid,status:'open'};
+  if(await put('incidents/'+uid(),i)){toast('Incident saved.');clearInc()}});
+function renderInc(){const ul=$('incList');ul.replaceChildren();const f=$('incFilter').value;
+  const list=S.incidents.filter(i=>{const d=i.at.slice(0,10);return f==='all'||(f==='day'?d===DAY:d<=DAY&&d>addDays(DAY,-7))});
+  $('incEmpty').style.display=list.length?'none':'block';$('incEmpty').textContent=f==='all'?'No incidents have been logged.':'No incidents were logged '+(f==='day'?'on ':'in the week ending ')+fD(pDate(DAY))+'.';
+  for(const i of list){const open=i.status!=='closed';const det=el('details',{},el('summary',{},'View details'),
+      el('p',{style:'margin:6px 0'},el('b',{},'People: '),i.people||'Not recorded'),el('p',{style:'margin:6px 0'},el('b',{},'Staff: '),i.staff||'Not recorded'),
+      el('p',{style:'margin:6px 0;white-space:pre-wrap'},el('b',{},'What happened: '),i.notes),el('p',{style:'margin:6px 0;white-space:pre-wrap'},el('b',{},'Actions: '),i.actions||'Not recorded'));
+    if(i.photo){let loaded=false;det.addEventListener('toggle',async()=>{if(!det.open||loaded)return;loaded=true;const p=await getDoc('photos/'+i.photo);if(p&&typeof p.url==='string'&&p.url.startsWith('data:image/'))det.append(el('img',{class:'thumb',src:p.url,alt:'Original paper report'}))})}
+    ul.append(el('li',{style:'display:block'},el('div',{style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap'},el('span',{},el('b',{},i.type),' · '+i.location+' · '+fD(pLocal(i.at))+' '+fT(pLocal(i.at))+(i.photo?' · photo':'')),
+      el('span',{},el('span',{class:open?'warn':'good'},open?'Open ':'Closed '),el('button',{type:'button',class:'x',onclick:()=>{const{id,...rest}=i;put('incidents/'+i.id,{...rest,status:open?'closed':'open'})}},open?'Close':'Reopen'),' ',el('button',{type:'button',class:'x',onclick:async()=>{if(await ask('Delete this incident report? Records of serious injuries may need to be retained for several years.')){if(i.photo)del('photos/'+i.photo);del('incidents/'+i.id)}}},'Delete'))),det))}}
+
+// ---------- member page ----------
+async function saveStatus(patch){const st={alerts:[],showStaff:false,...(S.mstatus||{}),...patch};if(await put('members/status',st)){S.mstatus=st;render();return true}return false}
+$('mLightning').onclick=()=>{const u=new Date(Date.now()+30*60e3);const a={id:uid(),type:'Lightning closure',message:'Lightning has been detected in the area. All patrons must exit the water.',date:ymd(u),until:hm(u),posted:nowLocal()};saveStatus({alerts:[a,...activeAlerts().filter(x=>x.type!=='Lightning closure')]}).then(ok=>ok&&toast('Lightning closure posted until '+fT(u)+'.'))};
+$('mReopen').onclick=()=>saveStatus({alerts:activeAlerts().filter(a=>a.type==='Notice')}).then(ok=>ok&&toast('Pool marked as open.'));
+$('mPost').onclick=()=>{const msg=$('mMsg').value.trim();if(!msg&&$('mType').value==='Notice'){toast('Enter a message.');return}const a={id:uid(),type:$('mType').value,message:msg,date:today(),until:$('mUntil').value||'',posted:nowLocal()};saveStatus({alerts:[a,...activeAlerts()]}).then(ok=>{if(ok){$('mMsg').value='';$('mUntil').value='';toast('Alert posted.')}})};
+$('mShowStaff').onchange=async()=>{const on=$('mShowStaff').checked;if(await saveStatus({showStaff:on})){if(on&&S.rosterDate===today()&&S.roster)await publishToday(S.roster.shifts||[]);if(!on)await put('members/today',{date:today(),names:[]})}};
+$('schFile').addEventListener('change',async e=>{const files=[...e.target.files].slice(0,2);e.target.value='';if(!files.length)return;$('schMsg').textContent='Saving…';
+  const label=$('schLabel').value.trim();let n=0;for(let i=0;i<2;i++){if(files[i]){const u=await smallUrl(files[i],230000).catch(()=>null);if(!u){$('schMsg').textContent='Page '+(i+1)+' is too large. Please upload a cropped screenshot.';continue}if(await put('members/sched'+(i+1),{url:u,label,page:i+1,posted:nowLocal()}))n++}else if(S.msch.some(x=>x.id==='sched2'))await del('members/sched2')}
+  if(n)$('schMsg').textContent='Schedule posted ('+n+' page'+(n===1?'':'s')+').'});
+function renderMemberAdmin(){const ul=$('mAlerts');ul.replaceChildren();const al=activeAlerts();
+  if(!al.length)ul.append(el('li',{},el('span',{class:'good'},'There are no active alerts. Members will see “Pool open” during operating hours.')));
+  for(const a of al)ul.append(el('li',{},el('span',{},el('b',{},a.type),a.message?' · '+a.message:'',a.until?' · until '+fTm(a.until):''),el('button',{type:'button',class:'x',onclick:()=>saveStatus({alerts:activeAlerts().filter(x=>x.id!==a.id)})},'Clear')));
+  $('mShowStaff').checked=!!(S.mstatus||{}).showStaff;}
+function renderMembers(){const c=cfg(),st=statusOf();$('mbFac').textContent=c.facility||'Pool';$('mbDate').textContent=new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+  $('mbStat').className='mstat'+(st.cls?' '+st.cls:'');$('mbStat').firstElementChild.textContent=st.title;$('mbHours').textContent=st.sub;
+  const al=activeAlerts();$('mbAlertsSec').hidden=!al.length;$('mbAlerts').replaceChildren(...al.map(a=>el('li',{},el('span',{},el('b',{},a.type),a.message?' · '+a.message:''),el('span',{class:'muted'},a.until?'Until '+fTm(a.until):'Posted at '+fT(pLocal(a.posted))))));
+  const t=S.mtoday;const names=t&&t.date===today()?t.names||[]:[];$('mbStaffSec').hidden=!((S.mstatus||{}).showStaff&&names.length);$('mbStaff').replaceChildren(...names.map(n=>el('span',{},n)));
+  const sch=S.msch.filter(x=>typeof x.url==='string'&&x.url.startsWith('data:image/')).sort((a,b)=>a.page-b.page);
+  $('mbSchTitle').textContent=sch[0]&&sch[0].label?sch[0].label:'This week’s pool schedule';
+  $('mbSch').replaceChildren(...(sch.length?sch.map(x=>el('img',{src:x.url,alt:'Pool schedule page '+x.page})):[el('p',{class:'muted'},'This week’s schedule has not been posted yet.')]));}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+// ---------- setup ----------
+function renderSetup(){if($('setf').contains(document.activeElement))return;const c=cfg();$('stFac').value=c.facility||'';$('stOpen').value=c.open;$('stClose').value=c.close;$('stPools').value=c.pools.join(', ');$('fmSwim').value=c.forms.swim||'';$('fmAudit').value=c.forms.audit||'';$('fmDrill').value=c.forms.drill||''}
+$('setf').addEventListener('submit',async e=>{e.preventDefault();const fu=id=>{const v=$(id).value.trim();return okUrl(v)?v:''};
+  for(const id of['fmSwim','fmAudit','fmDrill'])if($(id).value.trim()&&!okUrl($(id).value.trim())){toast('Form links must begin with https://.');return}
+  const pools=$('stPools').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,8);
+  const s={...cfg(),facility:$('stFac').value.trim(),open:$('stOpen').value||'05:30',close:$('stClose').value||'21:30',pools:pools.length?pools:['Main pool'],forms:{swim:fu('fmSwim'),audit:fu('fmAudit'),drill:fu('fmDrill')}};
+  if(await put('settings/main',s)){S.settings=s;document.activeElement.blur();toast('Setup saved.');render()}});
+
+// ---------- render & routing ----------
+function render(){header();renderToday();renderChem();renderStaff();renderInc();formLinks($('formBtns'),true);renderMemberAdmin();renderMembers();renderSetup();renderStands()}
+const VIEWS=['today','chem','rotation','certs','incidents','forms','memberadmin','setup','members'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.body.classList.toggle('member',v==='members');for(const x of VIEWS)$('v-'+x).classList.toggle('on',x===v);for(const a of document.querySelectorAll('nav.tabs a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+addEventListener('hashchange',route);
+
+// ---------- start ----------
+route();setDay(today());$('chemDate').value=addDays(today(),-1);
+setInterval(()=>{header();renderToday();renderMembers();renderMemberAdmin()},60000);
+// ---------- database (Supabase) ----------
+function makeDb(sb){
+  const L=new Set();
+  const snap=(row,id)=>({id,exists:!!row,data:()=>row?row.data:undefined,metadata:{fromCache:false,hasPendingWrites:false}});
+  const err=e=>({code:e&&(e.code==='42501'||/row-level security|permission|JWT/i.test(e.message||''))?'invalid_argument':'unavailable',message:e&&e.message});
+  const rerun=col=>{for(const l of L)if(!col||l.col===col)l.run()};
+  function watch(col,fetch,cb,onErr){let dead=false;const l={col,run:async()=>{try{const r=await fetch();if(!dead)cb(r)}catch(e){if(!dead&&onErr)onErr(err(e))}}};L.add(l);l.run();return()=>{dead=true;L.delete(l)}}
+  sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>rerun((p.new&&p.new.collection)||(p.old&&p.old.collection))).subscribe();
+  setInterval(()=>rerun(),120000);
+  function doc(path){const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);const ref={id,path,
+    async get(){const{data,error}=await sb.from('docs').select('data').eq('collection',col).eq('id',id).maybeSingle();if(error)throw err(error);return snap(data,id)},
+    async set(d){const{error}=await sb.from('docs').upsert({collection:col,id,data:d,updated_at:new Date().toISOString()});if(error)throw err(error);rerun(col)},
+    async delete(){const{error}=await sb.from('docs').delete().eq('collection',col).eq('id',id);if(error)throw err(error);rerun(col)},
+    onSnapshot(cb,onErr){return watch(col,()=>ref.get(),cb,onErr)}};return ref}
+  function query(col,o,dir,n){const q={
+    orderBy:(f,d='asc')=>query(col,f,d,n),limit:k=>query(col,o,dir,k),
+    async get(){let x=sb.from('docs').select('id,data').eq('collection',col);x=o?x.order('data->>'+o,{ascending:dir!=='desc'}):x.order('id');const{data,error}=await x.limit(n||1000);if(error)throw err(error);const docs=data.map(r=>snap(r,r.id));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}},
+    onSnapshot(cb,onErr){return watch(col,()=>q.get(),cb,onErr)}};return q}
+  return{doc,collection:c=>query(c,null,'asc',null)};
+}
+function startData(){
+  loadRoster();loadRotation();
+  let pending=5;const timer=setTimeout(()=>note('Saved records cannot be reached yet. Check your internet connection; the information shown may be incomplete.'),10000);
+  const ok=()=>{if(--pending<=0){clearTimeout(timer);note('')}};
+  const fail=()=>{clearTimeout(timer);note('Saved records could not be loaded. Refresh the page to try again.')};
+  const docSub=(path,key)=>db.doc(path).onSnapshot(s=>{S[key]=s.exists?s.data():null;render()},()=>{});
+  db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?s.data():null;pick=null;ok();render()},fail);
+  docSub('members/status','mstatus');docSub('members/today','mtoday');
+  db.collection('members').onSnapshot(s=>{S.msch=s.docs.filter(d=>d.id.startsWith('sched')).map(d=>({id:d.id,...d.data()}));renderMembers()},()=>{});
+  const sub=(name,q)=>q.onSnapshot(s=>{S[name]=s.docs.map(d=>({id:d.id,...d.data()}));sortAll();ok();render()},fail);
+  sub('staff',db.collection('staff'));
+  sub('chem',db.collection('chem').orderBy('at','desc').limit(1000));
+  sub('incidents',db.collection('incidents').orderBy('at','desc').limit(500));
+  ok();
+}
+(async()=>{
+  const C=window.AQ_CONFIG||{};
+  if(!window.supabase||!C.url||!C.anonKey||/YOUR-/.test(C.url+C.anonKey)){note('This site is not connected to its database yet. Add your Supabase URL and key to config.js (setup guide, step 3).');return}
+  sb=window.supabase.createClient(C.url,C.anonKey);
+  const showLogin=on=>{$('login').style.display=on?'flex':'none';if(on)setTimeout(()=>$('lgEmail').focus(),50)};
+  $('lgForm').addEventListener('submit',async e=>{e.preventDefault();$('lgMsg').textContent='';
+    const{error}=await sb.auth.signInWithPassword({email:$('lgEmail').value.trim(),password:$('lgPass').value});
+    if(error){$('lgMsg').textContent='The email or password is incorrect.';return}
+    $('lgPass').value='';showLogin(false);db=makeDb(sb);startData()});
+  $('signOut').addEventListener('click',async e=>{e.preventDefault();await sb.auth.signOut();location.reload()});
+  const{data}=await sb.auth.getSession();
+  if(data&&data.session){db=makeDb(sb);startData()}else showLogin(true);
+})();
+}
+</script>
+</body>
+</html>

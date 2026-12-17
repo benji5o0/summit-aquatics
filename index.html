@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summit Area YMCA Aquatics</title>
+<meta name="description" content="Pool status, closures, lifeguards on duty, and the weekly pool schedule for Summit Area YMCA Aquatics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061d2c);--panel:light-dark(#eef6fa,#0b2c41);--line:light-dark(#cfe0ea,#1d4a66);--ink:light-dark(#0b2233,#e6f3fa);--mute:light-dark(#4d6575,#9dbccd)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h2{font-size:24px;margin-bottom:8px}
+main{max-width:680px;margin-inline:auto;padding:16px max(16px,4vw) 40px}
+.head{background:linear-gradient(180deg,#05446b,#0a5f8f);color:#fff;border-radius:16px;overflow:hidden}
+.head .in{padding:20px 18px 16px}.head h1{font-size:clamp(30px,7vw,40px)}.head p{margin:4px 0 0;color:#cfeaf6}
+.ropes{height:14px;background:repeating-linear-gradient(90deg,#e8f4fb 0 18px,#c8341f 18px 30px,#e8f4fb 30px 48px,#1593c4 48px 60px)}
+.stat{margin-top:14px;border-radius:12px;padding:14px 16px;background:#11795a;color:#fff}
+.stat b{display:block;font:700 32px/1.05 "Barlow Condensed",sans-serif}.stat.closed{background:#c8341f}.stat.notice{background:#9a5c00}
+section{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+ul{list-style:none;padding:0;margin:0}li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}li:last-child{border-bottom:0}
+.muted{color:var(--mute);font-size:14px}
+.names{display:flex;flex-wrap:wrap;gap:8px}.names span{background:var(--panel);border-radius:999px;padding:6px 12px;font-weight:600}
+img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px;display:block}
+.foot{margin-top:18px}.foot a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><div class="in">
+    <h1 id="fac">Summit Area YMCA Aquatics</h1>
+    <p id="date"></p>
+    <div class="stat" id="stat"><b id="statTitle">Loading pool status…</b><span id="statSub"></span></div>
+  </div><div class="ropes"></div></div>
+  <section id="alertsSec" hidden><h2>Alerts</h2><ul id="alerts"></ul></section>
+  <section id="staffSec" hidden><h2>Lifeguards on duty today</h2><div class="names" id="staff"></div></section>
+  <section><h2 id="schTitle">This week’s pool schedule</h2><div id="sch"><p class="muted">This week’s schedule has not been posted yet.</p></div></section>
+  <p class="muted foot">In an emergency, call 911. The pool closes for lightning and reopens 30 minutes after the last thunder or lightning within 6 miles of the Summit YMCA.</p>
+  <p class="muted"><span id="updated"></span> · <a href="staff.html">Staff login</a></p>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pLocal=s=>{const[a,b='00:00']=String(s).split('T');const[y,m,dd]=a.split('-').map(Number);const[h,mi]=b.split(':').map(Number);return new Date(y,m-1,dd,h||0,mi||0)};
+const mins=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return (h||0)*60+(m||0)};
+const fT=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fTm=t=>t?fT(pLocal('2000-01-01T'+t)):'';
+function el(t,a={},...kids){const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(v==null)continue;if(k==='class')e.className=v;else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+const D={settings:null,status:null,today:null,sch:[]};
+const DEF={facility:'Summit Area YMCA Aquatics',open:'05:30',close:'21:30'};
+
+function active(){const st=D.status||{},now=new Date();return (st.alerts||[]).filter(a=>!a.until||!a.date||pLocal(a.date+'T'+a.until)>now||a.date>today())}
+function status(){const c={...DEF,...(D.settings||{})},al=active(),cl=al.find(a=>a.type!=='Notice');
+  if(cl)return{cls:'closed',title:cl.type==='Lightning closure'?'Closed for lightning':'Pool closed',sub:(cl.message||'')+(cl.until?(cl.message?' ':'')+'Expected to reopen at '+fTm(cl.until)+'.':'')};
+  const now=new Date(),m=now.getHours()*60+now.getMinutes();
+  if(m<mins(c.open)||m>=mins(c.close))return{cls:'notice',title:'Pool currently closed',sub:'Today’s hours: '+fTm(c.open)+'–'+fTm(c.close)+'.'};
+  return{cls:'',title:'Pool open',sub:'Today’s hours: '+fTm(c.open)+'–'+fTm(c.close)+'.'}}
+function render(){
+  const c={...DEF,...(D.settings||{})};$('fac').textContent=c.facility||DEF.facility;document.title=c.facility||DEF.facility;
+  $('date').textContent=new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+  const st=status();$('stat').className='stat'+(st.cls?' '+st.cls:'');$('statTitle').textContent=st.title;$('statSub').textContent=st.sub;
+  const al=active();$('alertsSec').hidden=!al.length;$('alerts').replaceChildren(...al.map(a=>el('li',{},el('span',{},el('b',{},a.type),a.message?' · '+a.message:''),el('span',{class:'muted'},a.until?'Until '+fTm(a.until):a.posted?'Posted at '+fT(pLocal(a.posted)):''))));
+  const t=D.today,names=(D.status||{}).showStaff&&t&&t.date===today()?t.names||[]:[];$('staffSec').hidden=!names.length;$('staff').replaceChildren(...names.map(n=>el('span',{},n)));
+  const sch=D.sch.filter(x=>typeof x.url==='string'&&x.url.startsWith('data:image/')).sort((a,b)=>a.page-b.page);
+  $('schTitle').textContent=sch[0]&&sch[0].label?sch[0].label:'This week’s pool schedule';
+  $('sch').replaceChildren(...(sch.length?sch.map(x=>el('img',{src:x.url,alt:'Pool schedule, page '+x.page})):[el('p',{class:'muted'},'This week’s schedule has not been posted yet.')]));
+  $('updated').textContent='Updated '+fT(new Date());
+}
+async function load(sb){
+  const{data,error}=await sb.from('docs').select('collection,id,data').in('collection',['settings','members']);
+  if(error){$('statTitle').textContent='Pool status is unavailable';$('statSub').textContent='Please check back shortly.';return}
+  const get=(c,i)=>(data.find(r=>r.collection===c&&r.id===i)||{}).data||null;
+  D.settings=get('settings','main');D.status=get('members','status');D.today=get('members','today');
+  D.sch=data.filter(r=>r.collection==='members'&&r.id.startsWith('sched')).map(r=>({id:r.id,...r.data}));
+  render();
+}
+const C=window.AQ_CONFIG||{};
+if(!window.supabase||!C.url||!C.anonKey||/YOUR-/.test(C.url+C.anonKey)){$('statTitle').textContent='Pool status is unavailable';$('statSub').textContent='This site has not been connected to its database yet.'}
+else{const sb=window.supabase.createClient(C.url,C.anonKey);load(sb);
+  sb.channel('member-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},()=>load(sb)).subscribe();
+  setInterval(()=>load(sb),60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(sb)});}
+}
+</script>
+</body>
+</html>
